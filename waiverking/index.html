@@ -82,6 +82,15 @@ img { max-width: 100%; display: block; }
 .vmodal-close:hover { background: rgba(255,255,255,.26); transform: scale(1.06); }
 .vmodal-close:focus-visible, [data-demo-open]:focus-visible { outline: 3px solid var(--green-tint); outline-offset: 2px; }
 body.vmodal-lock { overflow: hidden; }
+.vmodal-frame > div, .vmodal-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vmodal-end { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; background: var(--green-deep); color: var(--white); }
+.vmodal-end.show { display: flex; }
+.vmodal-end h3 { font: 800 clamp(24px, 3.4vw, 40px)/1.15 var(--font-display); margin: 0; text-wrap: balance; }
+.vmodal-end p { margin: 0; color: rgba(255,255,255,.75); font: 400 clamp(15px, 1.4vw, 18px)/1.5 var(--font-body); }
+.vmodal-end .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.vmodal-end .btn-ghost { background: transparent; color: var(--white); border-color: rgba(255,255,255,.35); }
+.vmodal-end .btn-ghost:hover { border-color: rgba(255,255,255,.7); }
+@media (max-width: 640px) { .vmodal-end { gap: 14px; } .vmodal-end p { display: none; } .vmodal-end .btn { padding: 12px 16px; font-size: 15px; } }
 @media (max-width: 640px) { .vmodal { padding: 72px 0 24px; } .vmodal-frame { border-radius: 0; } .vmodal-close { top: 12px; right: 12px; } }
 
 .check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; border-radius: 20px; background: var(--green-check); color: var(--green-dark); font: 700 11px/1 var(--font-body); }
@@ -1573,7 +1582,17 @@ body.vmodal-lock { overflow: hidden; }
 <div class="vmodal" id="demo-modal" role="dialog" aria-modal="true" aria-label="WaiverKing demo video" aria-hidden="true">
   <div class="vmodal-box">
     <button type="button" class="vmodal-close" data-demo-close aria-label="Close video">✕</button>
-    <div class="vmodal-frame"></div>
+    <div class="vmodal-frame">
+      <div id="demo-player"></div>
+      <div class="vmodal-end" aria-live="polite">
+        <h3>Ready to go paperless?</h3>
+        <p>Connect Mindbody and send your first waiver today.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="signup/">Start 15-day free trial</a>
+          <button type="button" class="btn btn-ghost" data-demo-replay>↻&nbsp; Watch again</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -1581,27 +1600,46 @@ body.vmodal-lock { overflow: hidden; }
   const VIDEO = '-Cc9EKV_zMs';
   const modal = document.getElementById('demo-modal');
   const frame = modal.querySelector('.vmodal-frame');
+  const endScreen = modal.querySelector('.vmodal-end');
   const closeBtn = modal.querySelector('[data-demo-close]');
-  let opener = null;
+  let opener = null, player = null, apiReady = null;
+  const loadApi = () => apiReady || (apiReady = new Promise(res => {
+    if (window.YT && YT.Player) return res();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev && prev(); res(); };
+    const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t);
+  }));
+  const mount = () => {
+    if (!document.getElementById('demo-player')) { const d = document.createElement('div'); d.id = 'demo-player'; frame.prepend(d); }
+    player = new YT.Player('demo-player', {
+      host: 'https://www.youtube-nocookie.com', videoId: VIDEO,
+      playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+      events: {
+        onReady: e => e.target.playVideo(),
+        onStateChange: e => { if (e.data === 0) endScreen.classList.add('show'); else if (e.data === 1) endScreen.classList.remove('show'); }
+      }
+    });
+  };
   const open = e => {
     e.preventDefault(); opener = e.currentTarget;
-    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="WaiverKing demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    endScreen.classList.remove('show');
     modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('vmodal-lock'); closeBtn.focus();
+    loadApi().then(() => { if (modal.classList.contains('open') && !player) mount(); });
   };
   const close = () => {
     if (!modal.classList.contains('open')) return;
     modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('vmodal-lock');
-    frame.innerHTML = ''; /* stops playback */
+    if (player) { player.destroy(); player = null; } /* stops playback */
+    endScreen.classList.remove('show');
     if (opener) opener.focus();
   };
   document.querySelectorAll('[data-demo-open]').forEach(b => b.addEventListener('click', open));
+  modal.querySelector('[data-demo-replay]').addEventListener('click', () => { endScreen.classList.remove('show'); if (player) { player.seekTo(0); player.playVideo(); } });
   closeBtn.addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') close();
-  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.addEventListener('focusin', e => { if (modal.classList.contains('open') && !modal.contains(e.target)) closeBtn.focus(); });
 })();
 </script>
