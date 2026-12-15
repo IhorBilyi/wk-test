@@ -73,17 +73,16 @@ img { max-width: 100%; display: block; }
 .btn-sm { font-size: 15px; padding: 11px 18px; }
 
 /* Demo video modal */
-.vmodal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(23,43,20,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.vmodal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 72px 24px; background: rgba(12,20,10,.92); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
 .vmodal.open { opacity: 1; visibility: visible; transition: opacity .2s ease; }
-.vmodal-box { position: relative; width: min(960px, 100%); background: var(--white); border-radius: 18px; padding: 12px; box-shadow: 0 24px 64px rgba(0,0,0,.35); transform: translateY(12px) scale(.98); transition: transform .25s ease; }
-.vmodal.open .vmodal-box { transform: none; }
-.vmodal-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); }
+.vmodal-box { width: min(100%, calc((100vh - 144px) * 16 / 9)); width: min(100%, calc((100dvh - 144px) * 16 / 9)); }
+.vmodal-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .vmodal-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.vmodal-close { position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--white); color: var(--ink); font: 600 22px/1 var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,.18); transition: transform .15s ease; }
-.vmodal-close:hover { transform: scale(1.06); }
-.vmodal-close:focus-visible, [data-demo-open]:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.vmodal-close { position: fixed; top: 16px; right: 20px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: var(--white); font: 500 22px/1 var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color .15s ease, transform .15s ease; }
+.vmodal-close:hover { background: rgba(255,255,255,.26); transform: scale(1.06); }
+.vmodal-close:focus-visible, [data-demo-open]:focus-visible { outline: 3px solid var(--green-tint); outline-offset: 2px; }
 body.vmodal-lock { overflow: hidden; }
-@media (max-width: 640px) { .vmodal { padding: 16px; } .vmodal-box { padding: 6px; border-radius: 14px; } .vmodal-close { top: -54px; right: 0; } }
+@media (max-width: 640px) { .vmodal { padding: 72px 0 24px; } .vmodal-frame { border-radius: 0; } .vmodal-close { top: 12px; right: 12px; } }
 
 .check { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; border-radius: 20px; background: var(--green-check); color: var(--green-dark); font: 700 11px/1 var(--font-body); }
 
